@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Box Breath</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    width: 100%; height: 100%;
+  }
+
+  .circle-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(60vw, 60vh, 220px);
+    height: min(60vw, 60vh, 220px);
+  }
+
+  .circle {
+    width: 8%;
+    height: 8%;
+    background: #111;
+    border-radius: 50%;
+    /*
+      Box breath = 4 phases × 4s = 16s total
+      Phase 1 (0–4s):   inhale   — dot → full
+      Phase 2 (4–8s):   hold     — stay full
+      Phase 3 (8–12s):  exhale   — full → dot
+      Phase 4 (12–16s): hold     — stay dot
+    */
+    animation: box-breath 16s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  @keyframes box-breath {
+    0%       { width: 8%;   height: 8%;   }   /* hold (empty) */
+    25%      { width: 100%; height: 100%; }   /* inhale complete */
+    50%      { width: 100%; height: 100%; }   /* hold (full) */
+    75%      { width: 8%;   height: 8%;   }   /* exhale complete */
+    100%     { width: 8%;   height: 8%;   }   /* hold (empty) → loop */
+  }
+
+  /* Label */
+  .label {
+    font-size: clamp(13px, 4vw, 17px);
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #111;
+    animation: label-cycle 16s linear infinite;
+    min-height: 1.4em;
+    text-align: center;
+  }
+
+  @keyframes label-cycle {
+    0%       { opacity: 0.3; }
+    3%       { opacity: 1;   }   /* inhale fades in */
+    22%      { opacity: 1;   }
+    25%      { opacity: 0.3; }   /* hold in fades */
+    27%      { opacity: 1;   }
+    47%      { opacity: 1;   }
+    50%      { opacity: 0.3; }   /* exhale fades */
+    52%      { opacity: 1;   }
+    72%      { opacity: 1;   }
+    75%      { opacity: 0.3; }   /* hold out fades */
+    77%      { opacity: 1;   }
+    97%      { opacity: 1;   }
+    100%     { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="circle-wrap">
+    <div class="circle"></div>
+  </div>
+  <div class="label" id="label">Inhale</div>
+</div>
+
+<script>
+  // Drive the label text in sync with the 16s cycle
+  const label = document.getElementById('label');
+  const phases = [
+    { name: 'Inhale',  duration: 4000 },
+    { name: 'Hold',    duration: 4000 },
+    { name: 'Exhale',  duration: 4000 },
+    { name: 'Hold',    duration: 4000 },
+  ];
+
+  let phase = 0;
+
+  function nextPhase() {
+    label.textContent = phases[phase].name;
+    const dur = phases[phase].duration;
+    phase = (phase + 1) % phases.length;
+    setTimeout(nextPhase, dur);
+  }
+
+  nextPhase();
+</script>
+</body>
+</html>
